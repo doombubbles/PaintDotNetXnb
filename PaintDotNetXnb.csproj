@@ -1,0 +1,59 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net9.0-windows</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+        <UseWindowsForms>true</UseWindowsForms>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!-- Set this to the location where you have Paint.NET installed. If you have the Microsoft
+             Store version, you should download the portable version and point this at that. -->
+        <PdnRoot>C:\Program Files\Paint.NET</PdnRoot>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!-- MSB3277 removes the harmless and unhelpful warning about assembly version "conflicts" (e.g. System.Runtime.Serialization.Formatters) -->
+        <NoWarn>1701;1702;CS7035;MSB3277</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.5-preview.3"/>
+        <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.44.1" PrivateAssets="all"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Be sure to set Private=False (aka CopyLocal=false) on the Paint.NET assemblies
+             so they are not copied to the output folder -->
+        <Reference Include="PaintDotNet.Data">
+            <HintPath>$(PdnRoot)\PaintDotNet.Data.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
+
+    <Target Name="RunIlRepack" AfterTargets="Build">
+        <ItemGroup>
+            <ILRepackInput Include="$(TargetPath)"/>
+            <ILRepackInput Include="$(TargetDir)MonoGame.Framework.dll"/>
+            <ILRepackInput Include="$(TargetDir)SharpDX.dll"/>
+            <ILRepackInput Include="$(TargetDir)SharpDX.DXGI.dll"/>
+            <ILRepackInput Include="$(TargetDir)SharpDX.Direct3D11.dll"/>
+        </ItemGroup>
+        <ILRepack
+                Parallel="true"
+                DebugInfo="true"
+                InputAssemblies="@(ILRepackInput)"
+                TargetKind="SameAsPrimaryAssembly"
+                OutputFile="$(TargetPath)"/>
+    </Target>
+
+    <Target Name="CopyToPdn" AfterTargets="RunIlRepack" Condition="Exists('$(TargetPath)')">
+        <Copy SourceFiles="$(TargetPath)"
+              DestinationFiles="$(PdnRoot)\FileTypes\$(TargetName).dll"/>
+        <Copy SourceFiles="$(TargetDir)$(TargetName).pdb"
+              DestinationFiles="$(PdnRoot)\FileTypes\$(TargetName).pdb"/>
+    </Target>
+
+</Project>

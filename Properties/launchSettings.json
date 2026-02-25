@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Paint.NET": {
+      "commandName": "Executable",
+      "executablePath": "$(PdnRoot)\\paintdotnet.exe",
+      "workingDirectory": "$(PdnRoot)"
+    }
+  }
+}
